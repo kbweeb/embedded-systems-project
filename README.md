@@ -1,6 +1,8 @@
 # GPS Fleet Tracker
 
-A real-time GPS tracking system with interactive map visualization built with React, TypeScript, and Leaflet.
+A real-time GPS tracking system built during my placement at Mikrobot Academy. Phones running a PWA tracker stream their location over WebSockets to a Node.js server, which pushes live positions to a React and Leaflet dashboard. The repo also holds the signal-processing and hardware-side pieces: a VHDL FIR filter, an embedded C ring buffer, and a Python DSP toolkit.
+
+Full write-up: [TECHNICAL_MANUAL.md](TECHNICAL_MANUAL.md)
 
 ## Live Demo
 
@@ -23,9 +25,20 @@ A real-time GPS tracking system with interactive map visualization built with Re
 - **Styling**: Custom CSS with CSS Variables
 - **Deployment**: Vercel
 
+## Embedded & DSP components
+
+| Path | What it is |
+|---|---|
+| `vhdl/fir_filter.vhd` | A generic 8-tap low-pass FIR filter: a shift-register pipeline with fixed-point multiply-accumulate and a data-valid handshake |
+| `c_embedded/circular_buffer.c` | A fixed-size ring buffer for real-time sample streams, using power-of-two masking instead of modulo |
+| `python/dsp_filters.py` | Butterworth low/high/band-pass, a 50 Hz notch, moving-average, median and FIR filters, plus an adaptive LMS noise canceller |
+| `python/fft_analyzer.py` | FFT and PSD analysis, heart rate and respiration rate from PPG signals, and spectral entropy |
+| `python/signal_generator.py` | Synthetic PPG test signals with adjustable heart rate and noise |
+
 ## Project Structure
 
 ```
+├── backend/                # Node.js + WebSocket server, PWA tracker in backend/tracker/
 ├── frontend/               # React application
 │   ├── src/
 │   │   ├── components/    # React components
@@ -60,3 +73,6 @@ The frontend is configured for Vercel deployment:
 - Map integration with Leaflet
 - State management with hooks
 - Responsive CSS design
+- Digital filter design in VHDL (fixed-point, pipelined)
+- Real-time data structures in C
+- DSP with NumPy and SciPy (filtering, FFT)
